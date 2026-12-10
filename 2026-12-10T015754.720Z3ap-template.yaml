@@ -1,0 +1,86 @@
+# Description: Initial AWS CloudFormation template creating a VPC with three subnets in separate Availability Zones.
+# Revision number: 1
+# Date: 2026-12-08
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  Creates a VPC named VPC-studentID with three subnets, each placed in a
+  different Availability Zone in the selected AWS region. Deploy this stack
+  in US West (Oregon) us-west-2.
+
+Resources:
+  # The VPC provides the private network address space for the subnets.
+  StudentVPC:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.0.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags:
+        - Key: Name
+          Value: VPC-JORBIE0095
+
+  # Subnet 1 uses the first Availability Zone returned for the deployment region.
+  PublicSubnet1:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref StudentVPC
+      CidrBlock: 10.0.1.0/24
+      AvailabilityZone: !Select [0, !GetAZs '']
+      MapPublicIpOnLaunch: true
+      Tags:
+        - Key: Name
+          Value: VPC-JORBIE0095-Subnet-1
+
+  # Subnet 2 uses the second Availability Zone returned for the deployment region.
+  PublicSubnet2:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref StudentVPC
+      CidrBlock: 10.0.2.0/24
+      AvailabilityZone: !Select [1, !GetAZs '']
+      MapPublicIpOnLaunch: true
+      Tags:
+        - Key: Name
+          Value: VPC-JORBIE0095-Subnet-2
+
+  # Subnet 3 uses the third Availability Zone returned for the deployment region.
+  PublicSubnet3:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref StudentVPC
+      CidrBlock: 10.0.3.0/24
+      AvailabilityZone: !Select [2, !GetAZs '']
+      MapPublicIpOnLaunch: true
+      Tags:
+        - Key: Name
+          Value: VPC-JORBIE0095-Subnet-3
+
+  # RDS Database Instance
+  RdsInstance:
+    Type: AWS::RDS::DBInstance
+    Properties:
+      VPCSecurityGroups:
+        - <SECURITY-GROUP-ID>
+      AllocatedStorage: '5'
+      DBInstanceClass: db.t3.micro
+      DBInstanceIdentifier: playground-db
+      Engine: MySQL
+      MasterUsername: Admin
+      MasterUserPassword: CloudAcademy123!
+
+Outputs:
+  VPCId:
+    Description: ID of the created VPC
+    Value: !Ref StudentVPC
+
+  Subnet1Id:
+    Description: ID of the subnet in the first Availability Zone
+    Value: !Ref PublicSubnet1
+
+  Subnet2Id:
+    Description: ID of the subnet in the second Availability Zone
+    Value: !Ref PublicSubnet2
+
+  Subnet3Id:
+    Description: ID of the subnet in the third Availability Zone
+    Value: !Ref PublicSubnet3
